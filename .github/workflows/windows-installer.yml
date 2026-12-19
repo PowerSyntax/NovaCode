@@ -1,5 +1,5 @@
 name: 'NovaCode Desktop — Build & Release'
-run-name: 'NovaCode v1.2.0 — Windows & Linux'
+run-name: 'NovaCode v1.2.1 — Windows & Linux'
 on:
   workflow_dispatch:
   push:
@@ -9,6 +9,7 @@ on:
       - 'LICENSE'
       - 'src-tauri/**'
       - 'installer/generate_icon.py'
+      - 'scripts/prepare_offline.py'
       - '.github/workflows/windows-installer.yml'
 permissions:
   contents: read
@@ -111,4 +112,4 @@ jobs:
             gh release create "$tag" release/* --target "$GITHUB_SHA" --title "NovaCode $tag" --generate-notes
           fi
 
-# Restart v1.2.0 build after GitHub Actions incident.
+# Restart v1.2.1 build after GitHub Actions incident.
