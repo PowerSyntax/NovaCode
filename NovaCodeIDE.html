@@ -2010,7 +2010,7 @@
       showToast('Buscando actualizaciones...');
       try {
         const invoke = window.__TAURI__?.core?.invoke;
-        const versionActual = invoke ? await invoke('nova_version') : '1.2.1';
+        const versionActual = invoke ? await invoke('nova_version') : '1.2.2';
         const res = await fetch('https://api.github.com/repos/programador777lolxddd-dot/NovaCode/releases/latest', {
           headers: { Accept: 'application/vnd.github+json' },
           cache: 'no-store',
