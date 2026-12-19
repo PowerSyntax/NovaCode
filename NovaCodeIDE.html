@@ -1629,23 +1629,34 @@
     }
 
     function executeJavaScript(code) {
-      const customConsole = {
-        log: (...args) => appendOutput(args.map(formatOutputArg).join(' '), 'text-emerald-300'),
-        info: (...args) => appendOutput(args.map(formatOutputArg).join(' '), 'text-cyan-300'),
-        warn: (...args) => appendOutput(args.map(formatOutputArg).join(' '), 'text-amber-300'),
-        error: (...args) => appendOutput(args.map(formatOutputArg).join(' '), 'text-red-400'),
-        table: (obj) => appendOutput(JSON.stringify(obj, null, 2), 'text-cyan-200')
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.referrerPolicy = 'no-referrer';
+      frame.hidden = true;
+      frame.src = './js-runner.html';
+      const colors = { log: 'text-emerald-300', info: 'text-cyan-300', warn: 'text-amber-300', error: 'text-red-400', table: 'text-cyan-200', return: 'text-violet-300' };
+      let count = 0;
+      const cleanup = () => {
+        clearTimeout(timer);
+        window.removeEventListener('message', receive);
+        frame.remove();
       };
-
-      try {
-        const fn = new Function('console', code);
-        const res = fn(customConsole);
-        if (res !== undefined) {
-          appendOutput(`↳ Retorno: ${formatOutputArg(res)}`, 'text-violet-300');
-        }
-      } catch (err) {
-        appendOutput(`Error de ejecución JS: ${err.message}`, 'text-red-400');
-      }
+      const receive = event => {
+        if (event.source !== frame.contentWindow || event.origin !== 'null') return;
+        const data = event.data;
+        if (!data || data.type !== 'nova-js-output' || typeof data.text !== 'string') return;
+        if (data.level === 'done') return cleanup();
+        if (!Object.prototype.hasOwnProperty.call(colors, data.level)) return;
+        if (++count > 500) { appendOutput('Límite de salida JavaScript alcanzado.', 'text-red-400'); return cleanup(); }
+        appendOutput((data.level === 'return' ? '↳ Retorno: ' : '') + data.text.slice(0, 16000), colors[data.level]);
+      };
+      const timer = setTimeout(() => {
+        appendOutput('Tiempo límite de JavaScript agotado.', 'text-red-400');
+        cleanup();
+      }, 8000);
+      window.addEventListener('message', receive);
+      frame.addEventListener('load', () => frame.contentWindow.postMessage({type: 'nova-js-run', code}, '*'), {once: true});
+      document.body.appendChild(frame);
     }
 
     let pyodideReady = null;
