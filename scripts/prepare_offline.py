@@ -85,4 +85,6 @@ for url in DEPENDENCIAS_EXTERNAS:
         raise RuntimeError(f"Dependencia externa sin reemplazar: {url}")
 
 save(OUT / "NovaCodeIDE.html", html.encode("utf-8"))
+for name in ("js-runner.html", "js-runner.js"):
+    save(OUT / name, (ROOT / "scripts" / name).read_bytes())
 print("Offline frontend prepared.")
