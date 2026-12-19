@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.request import Request, urlopen
 import hashlib
+import base64
 import json
 import io
 import re
@@ -85,6 +86,13 @@ for url in DEPENDENCIAS_EXTERNAS:
         raise RuntimeError(f"Dependencia externa sin reemplazar: {url}")
 
 save(OUT / "NovaCodeIDE.html", html.encode("utf-8"))
-for name in ("js-runner.html", "js-runner.js"):
-    save(OUT / name, (ROOT / "scripts" / name).read_bytes())
+# Authorize only the trusted bootstrap by its exact hash, even in an opaque origin.
+runner = (ROOT / "scripts" / "js-runner.js").read_text(encoding="utf-8")
+if "</script" in runner.lower():
+    raise ValueError("Invalid runner bootstrap")
+digest = base64.b64encode(hashlib.sha256(runner.encode("utf-8")).digest()).decode("ascii")
+runner_html = (ROOT / "scripts" / "js-runner.html").read_text(encoding="utf-8")
+runner_html = runner_html.replace("script-src 'self'", "script-src 'sha256-" + digest + "'")
+runner_html = runner_html.replace('<script src="./js-runner.js"></script>', "<script>" + runner + "</script>")
+save(OUT / "js-runner.html", runner_html.encode("utf-8"))
 print("Offline frontend prepared.")
