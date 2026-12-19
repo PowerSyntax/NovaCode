@@ -556,7 +556,7 @@
               </button>
             </div>
           </div>
-          <iframe id="preview-iframe" class="w-full flex-1 border-none bg-white" sandbox="allow-scripts allow-same-origin allow-modals"></iframe>
+          <iframe id="preview-iframe" class="w-full flex-1 border-none bg-white" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
         </div>
       </div>
 
@@ -2011,7 +2011,7 @@
       try {
         const invoke = window.__TAURI__?.core?.invoke;
         const versionActual = invoke ? await invoke('nova_version') : '1.2.2';
-        const res = await fetch('https://api.github.com/repos/programador777lolxddd-dot/NovaCode/releases/latest', {
+        const res = await fetch('https://api.github.com/repos/PowerSyntax/NovaCode/releases/latest', {
           headers: { Accept: 'application/vnd.github+json' },
           cache: 'no-store',
           signal: AbortSignal.timeout(15000)
@@ -2036,7 +2036,7 @@
           onConfirm: async () => {
             try {
               if (invoke) await invoke('nova_open_releases');
-              else window.open('https://github.com/programador777lolxddd-dot/NovaCode/releases/latest', '_blank', 'noopener,noreferrer');
+              else window.open('https://github.com/PowerSyntax/NovaCode/releases/latest', '_blank', 'noopener,noreferrer');
             } catch (e) {
               showToast('No se pudo abrir GitHub. Revisa las releases desde el navegador.');
             }
