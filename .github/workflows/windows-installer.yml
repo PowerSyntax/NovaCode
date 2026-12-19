@@ -1,5 +1,5 @@
 name: 'NovaCode Desktop — Build & Release'
-run-name: 'NovaCode v1.2.1 — Windows & Linux'
+run-name: 'NovaCode v1.2.2 — Windows & Linux'
 on:
   workflow_dispatch:
   push:
@@ -112,4 +112,4 @@ jobs:
             gh release create "$tag" release/* --target "$GITHUB_SHA" --title "NovaCode $tag" --generate-notes
           fi
 
-# Restart v1.2.1 build after GitHub Actions incident.
+# Restart v1.2.2 build after GitHub Actions incident.
