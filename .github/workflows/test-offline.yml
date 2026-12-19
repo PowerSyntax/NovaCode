@@ -86,6 +86,21 @@ jobs:
               }));
               for (const [level,text] of [['log','5'],['info','undefined'],['warn','undefined'],['error','undefined'],['log','undefined'],['return','42']]) assert(result.some(x=>x.level===level&&x.text===text), JSON.stringify(result));
               console.log('Browser isolation and console test passed');
+              const python = await page.evaluate(() => new Promise((resolve,reject) => {
+                const worker = new Worker('/python-runner.js');
+                const output = [];
+                const timer = setTimeout(() => { worker.terminate(); reject(Error('Python timeout')); }, 60000);
+                worker.onerror = e => { clearTimeout(timer); worker.terminate(); reject(Error(e.message)); };
+                worker.onmessage = ({data}) => {
+                  output.push(data);
+                  if (data.level === 'done') { clearTimeout(timer); worker.terminate(); resolve(output); }
+                };
+                worker.postMessage({code: "import js\nprint(6*7)\nprint(hasattr(js, 'document'))\nprint(hasattr(js, '__TAURI__'))"});
+              }));
+              assert(python.some(x=>x.level==='log' && x.text==='42'), JSON.stringify(python));
+              assert.equal(python.filter(x=>x.level==='log' && x.text==='False').length, 2, JSON.stringify(python));
+              assert(!python.some(x=>x.level==='error'), JSON.stringify(python));
+              console.log('Python worker execution and DOM isolation passed');
             } finally { await browser.close(); }
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
