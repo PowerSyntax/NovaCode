@@ -1,0 +1,55 @@
+name: Test offline frontend
+on:
+  push:
+    branches: [security-v1.2.3]
+    paths:
+      - 'scripts/**'
+      - 'NovaCodeIDE.html'
+      - '.github/workflows/test-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/security-v1.2.3'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Prepare and verify all locked assets
+        run: |
+          python - <<'PY'
+          import json, runpy, re
+          from pathlib import Path
+          from unittest.mock import patch
+          import urllib.request
+          root = Path.cwd()
+          expected = json.loads((root / "scripts/offline-assets.sha256.json").read_text())
+          seen = set()
+          original = urllib.request.urlopen
+          def tracked(request, *args, **kwargs):
+              seen.add(request.full_url)
+              return original(request, *args, **kwargs)
+          with patch("urllib.request.urlopen", tracked):
+              runpy.run_path("scripts/prepare_offline.py", run_name="__main__")
+          assert seen == set(expected), (set(expected)-seen, seen-set(expected))
+          assert len(seen) == 17, len(seen)
+          print("Verified all 17 locked URLs")
+          out = root / "frontend"
+          html = (out / "NovaCodeIDE.html").read_text()
+          for name in ("tailwind.js", "lucide.js", "jszip.js", "monaco/vs/loader.js", "monaco/vs/editor/editor.main.js", "pyodide/pyodide.js", "pyodide/pyodide.asm.js", "pyodide/pyodide.asm.wasm", "pyodide/python_stdlib.zip", "pyodide/pyodide-lock.json", "fonts/fonts.css"):
+              p = out / "vendor" / name
+              assert p.is_file() and p.stat().st_size > 0, name
+          css = (out / "vendor/fonts/fonts.css").read_text()
+          assert "https://" not in css
+          fonts = list((out / "vendor/fonts").glob("font-*"))
+          assert len(fonts) == 7, len(fonts)
+          for p in fonts:
+              assert p.stat().st_size > 0
+              assert p.name in css
+          for host in ("cdn.tailwindcss.com", "unpkg.com/lucide", "cdnjs.cloudflare.com/ajax/libs/jszip", "cdnjs.cloudflare.com/ajax/libs/monaco-editor", "fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net/pyodide"):
+              assert host not in html, host
+          print("Offline HTML, Monaco, Pyodide and seven font resources verified")
+          PY
