@@ -14,7 +14,8 @@
         "height": 800,
         "minWidth": 800,
         "minHeight": 500,
-        "url": "NovaCodeIDE.html"
+        "url": "NovaCodeIDE.html",
+        "label": "main"
       }
     ],
     "security": {
@@ -24,10 +25,12 @@
         "style-src": "'self' 'unsafe-inline'",
         "img-src": "'self' data: blob:",
         "font-src": "'self' data:",
-        "connect-src": "'self' ipc: http://ipc.localhost",
+        "connect-src": "'self' ipc: http://ipc.localhost https://api.github.com",
         "worker-src": "'self' blob:",
         "object-src": "'none'",
-        "base-uri": "'self'"
+        "base-uri": "'self'",
+        "frame-src": "'self'",
+        "form-action": "'none'"
       }
     },
     "withGlobalTauri": true
