@@ -89,3 +89,20 @@ jobs:
             } finally { await browser.close(); }
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
+      - name: Workspace escaping regression test
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const html = fs.readFileSync('frontend/NovaCodeIDE.html', 'utf8');
+          const source = html.match(/function escapeHTML\(value\) \{[\s\S]*?\n    \}/)[0];
+          const escapeHTML = new Function(source + '; return escapeHTML;')();
+          assert.equal(escapeHTML('<img src=x> & "x"'), '&lt;img src=x&gt; &amp; &quot;x&quot;');
+          assert.equal(escapeHTML("'"), '&#39;');
+          assert(html.includes('const html = escapeHTML(file.content)'));
+          assert(html.includes('escapeHTML(file.name)'));
+          assert(html.includes('escapeHTML(folder)'));
+          assert(!html.includes("promptCreateFile('\${folder}')"));
+          assert(!html.includes("deleteFile('\${file.id}', event)"));
+          console.log('Workspace escaping regression checks passed');
+          JS
