@@ -1,0 +1,64 @@
+name: Generate candidate offline asset hashes
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/security-v1.2.3'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Download assets and generate candidate manifest
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import re
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit
+
+          hashes = {}
+          def fetch(url, version):
+              with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36"}), timeout=120) as response:
+                  data = response.read()
+              digest = hashlib.sha256(data).hexdigest()
+              hashes[url] = digest
+              print(f"{version} | {digest} | {url}", flush=True)
+              return data
+
+          for url, version in [
+              ("https://cdn.tailwindcss.com/3.4.17", "Tailwind 3.4.17"),
+              ("https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js", "Lucide 0.468.0"),
+              ("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", "JSZip 3.10.1"),
+              ("https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.45.0.tgz", "Monaco 0.45.0"),
+          ]:
+              fetch(url, version)
+
+          font_url = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+          css = fetch(font_url, "Google Fonts CSS (dynamic; review required)").decode("utf-8")
+          fonts = list(dict.fromkeys(re.findall(r"url\(['\"]?(https://[^)'\"\s]+)", css)))
+          if not fonts:
+              raise RuntimeError("No font resources found")
+          for url in fonts:
+              if urlsplit(url).hostname != "fonts.gstatic.com":
+                  raise RuntimeError(f"Unexpected font host: {url}")
+              fetch(url, "Google Fonts resource (review required)")
+
+          for name in ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"):
+              fetch("https://cdn.jsdelivr.net/pyodide/v0.25.0/full/" + name, "Pyodide 0.25.0")
+
+          Path("offline-assets.sha256.json").write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print("Candidate only: review against trusted upstream metadata before adoption.")
+          PY
+      - name: Upload candidate manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-assets-sha256-candidate
+          path: offline-assets.sha256.json
+          if-no-files-found: error
