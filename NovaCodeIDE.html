@@ -1667,28 +1667,30 @@
       document.body.appendChild(frame);
     }
 
-    let pyodideReady = null;
     async function executePython(code) {
+      appendOutput('Cargando entorno Python (Pyodide WebAssembly)...', 'text-amber-300');
+      let worker;
       try {
-        if (!pyodideReady) {
-          appendOutput('Cargando entorno Python (Pyodide WebAssembly)...', 'text-amber-300');
-          if (!window.loadPyodide) {
-            await new Promise((resolve, reject) => {
-              const s = document.createElement('script');
-              s.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js';
-              s.onload = resolve;
-              s.onerror = reject;
-              document.head.appendChild(s);
-            });
-          }
-          pyodideReady = await loadPyodide();
-        }
-        pyodideReady.setStdout({ batched: (txt) => appendOutput(txt, 'text-emerald-300') });
-        pyodideReady.setStderr({ batched: (txt) => appendOutput(txt, 'text-red-400') });
-        await pyodideReady.runPythonAsync(code);
-      } catch (err) {
-        appendOutput(`Error Python: ${err.message}`, 'text-red-400');
+        worker = new Worker('./python-runner.js');
+      } catch (error) {
+        appendOutput('Error Python: ' + error.message, 'text-red-400');
+        return;
       }
+      let count = 0;
+      const finish = () => { clearTimeout(timer); worker.terminate(); };
+      const timer = setTimeout(() => {
+        appendOutput('Tiempo límite de Python agotado.', 'text-red-400');
+        finish();
+      }, 60000);
+      worker.onmessage = ({data}) => {
+        if (!data || typeof data.text !== 'string') return;
+        if (data.level === 'done') return finish();
+        if (!['log', 'error'].includes(data.level)) return;
+        if (++count > 500) { appendOutput('Límite de salida Python alcanzado.', 'text-red-400'); return finish(); }
+        appendOutput(data.text.slice(0, 16000), data.level === 'error' ? 'text-red-400' : 'text-emerald-300');
+      };
+      worker.onerror = () => { appendOutput('Error al iniciar el ejecutor Python.', 'text-red-400'); finish(); };
+      worker.postMessage({code});
     }
 
     function validateJSON(code) {
