@@ -1,6 +1,8 @@
 """Prepare the desktop frontend with pinned, local runtime assets."""
 from pathlib import Path
 from urllib.request import Request, urlopen
+import hashlib
+import json
 import io
 import re
 import tarfile
@@ -8,10 +10,22 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "frontend"
 VENDOR = OUT / "vendor"
+LOCKFILE = ROOT / "scripts" / "offline-assets.sha256.json"
+
+with open(LOCKFILE, encoding="utf-8") as f:
+    HASHES = json.load(f)
 
 def fetch(url):
     with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36"}), timeout=120) as response:
-        return response.read()
+        data = response.read()
+
+    actual = hashlib.sha256(data).hexdigest()
+    esperado = HASHES.get(url)
+    if not esperado:
+        raise ValueError(f"No hay hash registrado para: {url}")
+    if actual != esperado:
+        raise ValueError(f"Integridad incorrecta: {url}")
+    return data
 
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +58,7 @@ html = html.replace(monaco, "./vendor/monaco/vs")
 
 font_url = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
 css = fetch(font_url).decode("utf-8")
-for i, url in enumerate(dict.fromkeys(re.findall(r"url\((https://[^)]+)\)", css))):
+for i, url in enumerate(dict.fromkeys(re.findall(r"url\(['\"]?(https://[^)'\"\s]+)", css))):
     name = "font-" + str(i) + "." + url.rsplit(".", 1)[-1]
     asset(url, "fonts/" + name)
     css = css.replace(url, "./" + name)
@@ -57,5 +71,18 @@ for name in ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.
     asset(pyodide + name, "pyodide/" + name)
 html = html.replace(pyodide, "./vendor/pyodide/")
 html = html.replace("await loadPyodide()", "await loadPyodide({ indexURL: new URL('./vendor/pyodide/', document.baseURI).href })")
+DEPENDENCIAS_EXTERNAS = [
+    "https://cdn.tailwindcss.com",
+    "https://unpkg.com/lucide",
+    "https://cdnjs.cloudflare.com/ajax/libs/jszip",
+    "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com",
+    "https://cdn.jsdelivr.net/pyodide",
+]
+for url in DEPENDENCIAS_EXTERNAS:
+    if url in html:
+        raise RuntimeError(f"Dependencia externa sin reemplazar: {url}")
+
 save(OUT / "NovaCodeIDE.html", html.encode("utf-8"))
 print("Offline frontend prepared.")
