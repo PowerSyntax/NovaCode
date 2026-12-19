@@ -3,7 +3,8 @@
   "version": "1.2.0",
   "identifier": "top.pxio.novacode",
   "build": {
-    "frontendDist": "../frontend"
+    "frontendDist": "../frontend",
+    "beforeBuildCommand": "python scripts/prepare_offline.py"
   },
   "app": {
     "windows": [
