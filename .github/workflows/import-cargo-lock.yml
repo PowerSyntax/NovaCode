@@ -1,0 +1,32 @@
+name: Import verified Cargo lock
+on:
+  push:
+    branches: [security-v1.2.3]
+    paths: ['.github/workflows/import-cargo-lock.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    if: github.ref == 'refs/heads/security-v1.2.3'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: nova-cargo-lock-candidate
+          run-id: 50473276651
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify and commit exact reviewed lockfile
+        run: |
+          set -euo pipefail
+          echo 'd641b4cd395d6e7d0a6e1c0a5db86b608ed1e1be5df2eb39c5f741b1ff613d8c  candidate/Cargo.lock' | sha256sum -c -
+          test ! -e src-tauri/Cargo.lock
+          cp candidate/Cargo.lock src-tauri/Cargo.lock
+          cargo metadata --manifest-path src-tauri/Cargo.toml --locked --no-deps --format-version 1 >/dev/null
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f src-tauri/Cargo.lock
+          git commit -m 'Pin reviewed Rust dependency lockfile'
+          git push origin HEAD:refs/heads/security-v1.2.3
