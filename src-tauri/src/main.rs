@@ -10,7 +10,7 @@ fn nova_version() -> &'static str {
 #[tauri::command]
 fn nova_open_releases(app: tauri::AppHandle) -> Result<(), String> {
     app.opener()
-        .open_url("https://github.com/programador777lolxddd-dot/NovaCode/releases/latest", None::<&str>)
+        .open_url("https://github.com/PowerSyntax/NovaCode/releases/latest", None::<&str>)
         .map_err(|error| error.to_string())
 }
 
