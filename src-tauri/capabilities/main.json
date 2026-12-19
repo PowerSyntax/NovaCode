@@ -1,0 +1,8 @@
+{
+  "identifier": "main",
+  "description": "Minimal capability for the local NovaCode editor; no frontend plugin permissions.",
+  "windows": [
+    "main"
+  ],
+  "permissions": []
+}
