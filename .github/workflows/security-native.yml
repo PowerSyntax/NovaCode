@@ -31,5 +31,7 @@ jobs:
           python -m pip install Pillow==11.3.0
           python installer/generate_icon.py
           python scripts/prepare_offline.py
+      - name: Generate missing Cargo lockfile for this check
+        run: cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
       - name: Check Rust and Tauri configuration
         run: cargo check --manifest-path src-tauri/Cargo.toml --locked
