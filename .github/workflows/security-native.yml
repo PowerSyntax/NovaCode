@@ -1,0 +1,35 @@
+name: Native security build
+on:
+  push:
+    branches: [security-v1.2.3]
+    paths:
+      - 'src-tauri/**'
+      - 'scripts/**'
+      - 'NovaCodeIDE.html'
+      - '.github/workflows/security-native.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev libxdo-dev
+      - name: Prepare assets
+        run: |
+          python -m pip install Pillow==11.3.0
+          python installer/generate_icon.py
+          python scripts/prepare_offline.py
+      - name: Check Rust and Tauri configuration
+        run: cargo check --manifest-path src-tauri/Cargo.toml --locked
