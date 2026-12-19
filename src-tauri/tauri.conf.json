@@ -1,6 +1,6 @@
 {
   "productName": "NovaCode",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "identifier": "top.pxio.novacode",
   "build": {
     "frontendDist": "../frontend",
