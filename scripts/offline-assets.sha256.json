@@ -1,0 +1,19 @@
+{
+  "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide-lock.json": "3782b60f746823bed3aaac9bb732e5bda226085c6c39649dc64caad2c816fc92",
+  "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.asm.js": "e0ee644201404183c666d402925f78998dfa1b1ad99415baef6833b17b082397",
+  "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.asm.wasm": "3694754429c57aff83cf3f8592d83085e8e5edd7ed52e97fbb9ff9065d698ef4",
+  "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js": "9c79c9999999b15de7587aa220c61d06aa14e76babb75dc50c2f873aa826ad4d",
+  "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/python_stdlib.zip": "ca76f51f97772dd3a011b4ca1a2a0062a9aecf1feb9bd77342d3cdbdeb45d33f",
+  "https://cdn.tailwindcss.com/3.4.17": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15",
+  "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap": "0556c04408ed9a04ee5fa9346ea7519984b826034b9bb978aafdb1e063fdcf30",
+  "https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf": "b37284b5701b6b168dfc770aa1a4ac492106422fd3ba76bc7641e37434e8019c",
+  "https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf": "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7",
+  "https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf": "8c883f63b2c4157d997319f2c8bc6995ed4357ef371940d31ca159004a4aae63",
+  "https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba",
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8-qxjPQ.ttf": "3386a05f6ece969e4537de6be894170d20558e82f7d56c8c5d332972ef172160",
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8FqtjPQ.ttf": "df54dbfafba61d4911eb3dab9bba2d20531fb009f01d64dd42fa96ab862584d8",
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPQ.ttf": "44ce4a84f20d60f24539bd0cef11f79c29e38609e0f8adf18551c9794a5d9dc3",
+  "https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.45.0.tgz": "1aa02fd4319545377de0ae10faab957f75ae0060dcc7c09915950613f232c4ab",
+  "https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js": "3411692820cb8d47543f69496aa25fd603a358f4498046f41c508a5a3342210e"
+}
